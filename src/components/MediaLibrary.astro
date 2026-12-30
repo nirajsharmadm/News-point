@@ -1,0 +1,42 @@
+---
+import {channelVideos,socials} from '../lib/social';
+type Photo={src:string;title:string;href?:string;credit?:string};
+type Video={id:string;title:string;views?:string;duration?:string;article?:string};
+const {photos=[],publishedVideos=[],preview=false,base='/'}=Astro.props as {photos?:Photo[];publishedVideos?:Video[];preview?:boolean;base?:string};
+const videos:Video[]=[...publishedVideos,...channelVideos.filter(v=>!publishedVideos.some(p=>p.id===v.id))];
+---
+<div class="section-head"><h1>फोटो और वीडियो</h1><span>News Point 24</span></div>
+<div class="media-tabs" aria-label="मीडिया श्रेणियाँ">
+ <a href="#videos">वीडियो रिपोर्ट</a><a href="#photos">फोटो गैलरी</a>
+</div>
+<section id="videos">
+ <div class="section-head"><h2>लोकप्रिय वीडियो रिपोर्ट</h2><a class="media-channel" href={socials.youtube} target="_blank" rel="noopener noreferrer">पूरा चैनल देखें ↗</a></div>
+ <p class="media-caption">चैनल से चुनी गई पुरानी और लोकप्रिय रिपोर्टें। दर्शक संख्या 30 दिसंबर 2026 की है।</p>
+ <div class="media-grid">
+  {videos.map(v=><article class="media-card">
+    <div class="video-frame" data-video-id={v.id}>
+      <img class="video-thumb" src={'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg'} alt="" width="480" height="270" loading="lazy" decoding="async"/>
+      <button class="video-play" type="button" aria-label="वीडियो चलाएँ"><span aria-hidden="true">▶</span></button>
+      {v.duration&&<span class="video-duration">{v.duration}</span>}
+    </div>
+    <div class="media-card-content"><h3 data-article-translate={v.article?'':undefined}>{v.title}</h3><div class="media-meta">{v.views&&<small>{v.views} <span>व्यूज़</span></small>}<a href={'https://www.youtube.com/watch?v='+v.id} target="_blank" rel="noopener noreferrer">YouTube पर देखें ↗</a></div>{v.article&&<a class="media-article" href={v.article}>पूरी रिपोर्ट पढ़ें ↗</a>}</div>
+  </article>)}
+ </div>
+</section>
+<section id="photos" class="photo-section">
+ <div class="section-head"><h2>फोटो गैलरी</h2></div>
+ {photos.length?<div class="media-grid">{photos.map(p=><article class="media-card"><a href={p.href??p.src}><img class="gallery-photo" src={p.src} width="480" height="270" alt={p.title} loading="lazy"/></a><div class="media-card-content"><h3 data-article-translate>{p.title}</h3>{p.credit&&<small>{p.credit}</small>}</div></article>)}</div>:preview?<div class="media-grid"><article class="media-card"><img class="gallery-photo" src={base+'illustration.webp'} width="1000" height="560" alt="प्रतीकात्मक बाज़ार दृश्य" loading="lazy"/><div class="media-card-content"><div class="eyebrow">प्रतीकात्मक दृश्य · AI चित्रण</div><h3>फोटो गैलरी का नमूना</h3><small>वास्तविक रिपोर्ट की फोटो नहीं।</small></div></article></div>:<div class="empty"><h3>अभी कोई फोटो प्रकाशित नहीं है।</h3><p>प्रकाशित खबरों की तस्वीरें यहाँ दिखेंगी।</p></div>}
+</section>
+<script>
+for(const frame of document.querySelectorAll<HTMLElement>('[data-video-id]')){
+ const thumb=frame.querySelector('img');thumb?.addEventListener('error',()=>thumb.classList.add('thumbnail-unavailable'));
+ const button=frame.querySelector<HTMLButtonElement>('.video-play');
+ button?.addEventListener('click',()=>{
+   const id=frame.dataset.videoId;if(!id||!/^[A-Za-z0-9_-]{11}$/.test(id))return;
+   const player=document.createElement('iframe');
+   player.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1';
+   player.title='YouTube video player';player.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';player.allowFullscreen=true;player.referrerPolicy='strict-origin-when-cross-origin';
+   frame.replaceChildren(player);
+ });
+}
+</script>
