@@ -1,5 +1,6 @@
 ---
 import Layout from '../Layout.astro';
+import NewsroomDemo from '../NewsroomDemo.astro';
 import { categories, pages, url } from '../data';
 export function getStaticPaths(){
   return [
@@ -27,6 +28,6 @@ const title=label??page?.[0]??(path==='search'?'खबर खोजें':path=
 : path==='search' ? <>
   <div class="section-head"><h1>खबर खोजें</h1></div><div class="empty"><h2 id="query">अभी कोई समाचार उपलब्ध नहीं है।</h2><p>पूर्वावलोकन में खोज का डिज़ाइन दिखाया गया है; वास्तविक खबरों की खोज लॉन्च के बाद होगी।</p><a href={url('/')}>मुख्य पृष्ठ पर जाएँ ↗</a></div>
   <script>const q=new URLSearchParams(window.location.search).get('q')?.trim().slice(0,100);if(q){const target=document.getElementById('query');if(target)target.textContent='“'+q+'” के लिए कोई प्रकाशित समाचार नहीं है।';}</script>
-</> : path==='admin' ? <div class="login"><div class="eyebrow">केवल पूर्वावलोकन</div><h1>न्यूज़रूम प्रवेश</h1><p>रिपोर्टर और संपादक के लिए सुरक्षित लॉगिन पूर्ण वेबसाइट पर उपलब्ध होगा। इस पूर्वावलोकन में लॉगिन या प्रकाशन संभव नहीं है।</p><a class="button" href={url('/')}>मुख्य पृष्ठ पर जाएँ ↗</a></div>
+</> : path==='admin' ? <NewsroomDemo/>
 : <article class="article"><div class="eyebrow">नमूना लेख · वास्तविक खबर नहीं</div><h1>यहाँ समाचार का शीर्षक दिखाई देगा</h1><p class="dek">यह केवल समाचार लेख का डिज़ाइन दिखाने के लिए उदाहरण है।</p><div class="byline">संवाददाता का नाम · प्रकाशन की तारीख</div><figure><img src={import.meta.env.BASE_URL+'illustration.webp'} alt="प्रतीकात्मक बाज़ार दृश्य" width="1000" height="560"/><figcaption>प्रतीकात्मक AI चित्रण · किसी वास्तविक खबर का प्रमाण नहीं</figcaption></figure><div class="article-body"><p>प्रकाशित रिपोर्ट का पूरा विवरण यहाँ पढ़ा जा सकेगा। यह नमूना किसी वास्तविक घटना, व्यक्ति या दावे का वर्णन नहीं करता।</p></div><a href={url('/')}>मुख्य पृष्ठ पर जाएँ ↗</a></article>}
 </Layout>

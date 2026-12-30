@@ -1,0 +1,35 @@
+---
+import { categories, url } from './data';
+---
+<div class="section-head"><h1>न्यूज़रूम का नमूना</h1><a href={url('/')}>मुख्य पृष्ठ ↗</a></div>
+<div class="dashboard-top"><div><div class="eyebrow">केवल अभ्यास · कोई वास्तविक प्रकाशन नहीं</div><h2>अपनी खबर लिखें</h2><p>नीचे दिए गए नमूने से काम करने का तरीका समझें। जानकारी कहीं सेव या भेजी नहीं जाएगी। निजी जानकारी न भरें।</p></div><button type="button" class="button" id="demo-new">+ नई खबर</button></div>
+<div class="newsroom-stats" id="demo-stats">
+  <div class="newsroom-stat selected"><span>सभी खबरें</span><strong id="demo-count-all">1</strong></div>
+  <div class="newsroom-stat"><span>ड्राफ्ट</span><strong id="demo-count-draft">1</strong></div>
+  <div class="newsroom-stat"><span>समीक्षा</span><strong id="demo-count-review">0</strong></div>
+  <div class="newsroom-stat"><span>प्रकाशित (नमूना)</span><strong id="demo-count-published">0</strong></div>
+</div>
+<div class="newsroom-row"><div><div class="eyebrow">नमूना लेख · वास्तविक खबर नहीं</div><h3 id="demo-row-title">यहाँ समाचार का शीर्षक दिखाई देगा</h3></div><div class="newsroom-row-actions"><span id="demo-row-status" class="status" data-state="draft">ड्राफ्ट</span><button type="button" id="demo-edit" class="secondary-button">बदलें ↗</button></div></div>
+<section id="demo-editor" class="story-form editor-form" hidden aria-label="खबर लिखने का नमूना">
+  <h2>खबर लिखें (नमूना)</h2>
+  <label>खबर का शीर्षक<input id="demo-title" maxlength="180" value="यहाँ समाचार का शीर्षक दिखाई देगा"/></label>
+  <label>छोटी जानकारी<textarea id="demo-summary" maxlength="350" rows="3">यह केवल लेख का एक नमूना है।</textarea></label>
+  <div class="form-row"><label>श्रेणी<select id="demo-category">{categories.map(([slug,label])=><option value={slug}>{label}</option>)}</select></label><label>रिपोर्टर का नाम<input id="demo-author" maxlength="100" value="नमूना रिपोर्टर"/></label></div>
+  <label>पूरी खबर<textarea id="demo-body" maxlength="20000" rows="8">यहाँ पूरी खबर लिखी जाएगी।</textarea></label>
+  <p id="demo-message" class="save-notice" role="status" hidden></p>
+  <div class="form-actions"><button type="button" id="demo-preview-toggle" class="secondary-button">पहले देखें</button><button type="button" data-demo-state="draft" class="secondary-button">ड्राफ्ट सेव करें</button><button type="button" data-demo-state="review" class="secondary-button">समीक्षा के लिए भेजें</button><button type="button" data-demo-state="published" class="button">प्रकाशित करें (नमूना)</button></div>
+</section>
+<section id="demo-preview" class="article story-preview" hidden><div class="eyebrow">नमूना · वास्तविक खबर नहीं</div><h1 id="demo-preview-title"></h1><p class="dek" id="demo-preview-summary"></p><div class="byline" id="demo-preview-author"></div><div class="article-body" id="demo-preview-body"></div></section>
+<style>#demo-editor[hidden],#demo-message[hidden]{display:none}#demo-editor{margin-top:24px}</style>
+<script>
+const field=(key:string)=>document.querySelector<HTMLInputElement|HTMLTextAreaElement>('#demo-'+key);
+const byId=(id:string)=>document.getElementById(id);
+const editor=byId('demo-editor'),preview=byId('demo-preview'),message=byId('demo-message');
+const open=(fresh:boolean)=>{if(!editor)return;if(fresh)for(const key of ['title','summary','author','body']){const el=field(key);if(el)el.value=''}editor.hidden=false;if(message)message.hidden=true;if(preview)preview.hidden=true;editor.scrollIntoView({behavior:'smooth'});field('title')?.focus({preventScroll:true})};
+byId('demo-new')?.addEventListener('click',()=>open(true));byId('demo-edit')?.addEventListener('click',()=>open(false));
+byId('demo-preview-toggle')?.addEventListener('click',()=>{for(const key of ['title','summary','author','body']){const el=byId('demo-preview-'+key);if(el)el.textContent=field(key)?.value??''}if(preview){preview.hidden=false;preview.scrollIntoView({behavior:'smooth'})}});
+const labels:Record<string,string>={draft:'ड्राफ्ट',review:'समीक्षा',published:'प्रकाशित (नमूना)'};
+document.querySelectorAll<HTMLButtonElement>('[data-demo-state]').forEach(btn=>btn.addEventListener('click',()=>{const state=btn.dataset.demoState??'draft';const title=field('title')?.value.trim()??'';if(!message)return;message.hidden=false;if(!title||(state!=='draft'&&['summary','author','body'].some(key=>!field(key)?.value.trim()))){message.textContent='जरूरी जानकारी भरें।';return}
+const rowTitle=byId('demo-row-title'),rowStatus=byId('demo-row-status');if(rowTitle)rowTitle.textContent=title;if(rowStatus){rowStatus.textContent=labels[state];rowStatus.dataset.state=state}for(const key of Object.keys(labels)){const item=byId('demo-count-'+key);if(item)item.textContent=key===state?'1':'0'}
+message.textContent='नमूना स्थिति: '+labels[state]+'। कोई जानकारी सर्वर पर नहीं भेजी गई। पेज बंद करने पर बदलाव मिट जाएंगे।';}));
+</script>

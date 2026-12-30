@@ -8,8 +8,28 @@ if(Astro.request.method==='POST'){
  const r=String(f.get('role'));if((r==='editor'||r==='reporter')&&await login(r as Role,String(f.get('password')??''),Astro.cookies,Astro.url))return Astro.redirect('/admin',303);
  error='प्रवेश नहीं हुआ। भूमिका और पासवर्ड की जाँच करें।';
 }
-const stories=role?(await db().prepare("SELECT * FROM stories "+(role==='reporter'?"WHERE status!='published' ":"")+"ORDER BY updated_at DESC LIMIT 100").all<Story>()).results:[];
+const filter=Astro.url.searchParams.get('status')??'all';
+const q=(Astro.url.searchParams.get('q')??'').trim().slice(0,100);
+const states=['all','draft','review',...(role==='editor'?['published']:[])];
+const selected=states.includes(filter)?filter:'all';
+const labels:Record<string,string>={all:'सभी खबरें',draft:'ड्राफ्ट',review:'समीक्षा',published:'प्रकाशित'};
+const scope=role==='reporter'?" WHERE status!='published'":" WHERE 1=1";
+const totals=role?(await db().prepare("SELECT status,COUNT(*) AS total FROM stories"+scope+" GROUP BY status").all<{status:string,total:number}>()).results:[];
+const count=(status:string)=>status==='all'?totals.reduce((a,b)=>a+b.total,0):totals.find(t=>t.status===status)?.total??0;
+const clauses=[scope];const args:string[]=[];
+if(selected!=='all'){clauses.push(' AND status=?');args.push(selected)}
+if(q){clauses.push(' AND (instr(title,?)>0 OR instr(author,?)>0)');args.push(q,q)}
+const stories=role?(await db().prepare("SELECT * FROM stories "+clauses.join('')+" ORDER BY updated_at DESC LIMIT 100").bind(...args).all<Story>()).results:[];
+const saved=Astro.url.searchParams.get('saved');
 ---
 <Layout title="न्यूज़रूम | News Point 24" noindex>
-{!role?<div class="login"><div class="eyebrow">NEWS POINT 24</div><h1>न्यूज़रूम प्रवेश</h1><p>खबर लिखने या प्रकाशित करने के लिए प्रवेश करें।</p>{error&&<p class="error">{error}</p>}<form method="post" class="editor-form"><label>भूमिका<select name="role"><option value="reporter">रिपोर्टर</option><option value="editor">संपादक</option></select></label><label>पासवर्ड<input type="password" name="password" required autocomplete="current-password"/></label><button class="button">प्रवेश करें</button></form></div>:<><div class="section-head"><h1>न्यूज़रूम</h1><form method="post"><button class="link-btn" name="action" value="logout">बाहर निकलें</button></form></div><div class="dashboard-top"><div><p>आपकी भूमिका: <strong>{role==='editor'?'संपादक':'रिपोर्टर'}</strong></p><p>{role==='editor'?'खबरों की समीक्षा करें और प्रकाशित करें।':'नई खबर लिखें और संपादक को भेजें।'}</p></div><a class="button" href="/admin/story">+ नई खबर</a></div><div class="admin-list">{stories.length?stories.map(s=><a href={'/admin/story?id='+s.id}><div><div class="eyebrow">{categoryName(s.category)} · {formatDate(s.updated_at)}</div><h3>{s.title}</h3></div><span class="status">{({draft:'ड्राफ्ट',review:'समीक्षा',published:'प्रकाशित'})[s.status]}</span></a>):<div class="empty">अभी कोई खबर नहीं है। नई खबर लिखें।</div>}</div></>}
+{!role?<div class="login"><div class="eyebrow">NEWS POINT 24</div><h1>न्यूज़रूम प्रवेश</h1><p>खबर लिखने या प्रकाशित करने के लिए प्रवेश करें।</p>{error&&<p class="error">{error}</p>}<form method="post" class="editor-form"><label>भूमिका<select name="role"><option value="reporter">रिपोर्टर</option><option value="editor">संपादक</option></select></label><label>पासवर्ड<input type="password" name="password" required autocomplete="current-password"/></label><button class="button">प्रवेश करें</button></form></div>:<>
+<div class="section-head"><h1>न्यूज़रूम</h1><form method="post"><button class="link-btn" name="action" value="logout">बाहर निकलें</button></form></div>
+<div class="dashboard-top"><div><p>आपकी भूमिका: <strong>{role==='editor'?'संपादक':'रिपोर्टर'}</strong></p><p>{role==='editor'?'खबरों की समीक्षा करें और प्रकाशित करें।':'नई खबर लिखें और संपादक को भेजें।'}</p></div><a class="button" href="/admin/story">+ नई खबर</a></div>
+{saved&&['draft','review','published'].includes(saved)&&<p class="save-notice" role="status">{saved==='published'?'खबर प्रकाशित हो गई।':saved==='review'?'खबर समीक्षा के लिए भेज दी गई।':'ड्राफ्ट सेव हो गया।'}</p>}
+<div class="newsroom-stats">{states.map(status=><a class:list={['newsroom-stat',selected===status&&'selected']} href={'/admin?status='+status+(q?'&q='+encodeURIComponent(q):'')} aria-current={selected===status?'page':undefined}><span>{labels[status]}</span><strong>{count(status)}</strong></a>)}</div>
+<form class="newsroom-filter" method="get"><input type="hidden" name="status" value={selected}/><input name="q" value={q} maxlength="100" placeholder="शीर्षक या नाम खोजें" aria-label="खबरों में खोजें"/><button class="secondary-button">खोजें</button>{q&&<a href={'/admin?status='+selected}>खोज हटाएँ</a>}</form>
+<div class="admin-list">{stories.length?stories.map(s=><div class="newsroom-row"><a href={'/admin/story?id='+s.id}><div class="eyebrow">{categoryName(s.category)} · {formatDate(s.updated_at)}</div><h3>{s.title}</h3><small>{s.author||'नाम नहीं जोड़ा गया'}</small></a><div class="newsroom-row-actions"><span class="status" data-state={s.status}>{labels[s.status]}</span>{s.status==='published'&&<a class="secondary-button" href={'/news/'+s.slug}>देखें ↗</a>}<a class="secondary-button" href={'/admin/story?id='+s.id}>बदलें ↗</a></div></div>):<div class="empty">{q||selected!=='all'?'कोई खबर नहीं मिली।':'अभी कोई खबर नहीं है। नई खबर लिखें।'}</div>}</div>
+{stories.length===100&&<small>अधिकतम 100 हाल की खबरें दिखाई जा रही हैं। पुरानी खबर के लिए खोजें।</small>}
+</>}
 </Layout>
