@@ -1,4 +1,5 @@
 ---
+import LanguageSwitch from "./LanguageSwitch.astro";
 import {categories} from '../lib/news';
 import '@fontsource/noto-sans-devanagari/400.css';
 import '@fontsource/noto-sans-devanagari/600.css';
@@ -9,8 +10,8 @@ const {title='News Point 24 | खबरों के तह तक',description=
 const path=Astro.url.pathname;
 ---
 <!doctype html><html lang="hi"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{title}</title><meta name="description" content={description}/>{noindex&&<meta name="robots" content="noindex,nofollow"/>}<meta property="og:title" content={title}/><meta property="og:description" content={description}/><slot name="head"/></head><body>
-<div class="topline"><div class="wrap top-inner"><span>स्वतंत्र हिंदी पत्रकारिता <i></i> कुशीनगर, उत्तर प्रदेश</span><a href="/contact">खबर भेजें ↗</a></div></div>
+<div class="topline"><div class="wrap top-inner"><span>स्वतंत्र हिंदी पत्रकारिता <i></i> कुशीनगर, उत्तर प्रदेश</span><div class="top-actions"><a href="/contact">खबर भेजें ↗</a><LanguageSwitch/></div></div></div>
 <header class="wrap masthead"><a class="brand" href="/" aria-label="News Point 24 मुखपृष्ठ"><span class="brand-main">NEWS<span class="point">POINT</span><b>24</b></span><span class="tagline">खबरों के तह तक</span></a><div class="mast-right"><span class="edition">कुशीनगर संस्करण</span><form action="/search" class="search"><input name="q" aria-label="खबर खोजें" placeholder="खबर खोजें..." maxlength="100"/><button aria-label="खोजें">⌕</button></form></div></header>
 <nav class="nav"><div class="wrap nav-inner"><a class:list={[path==='/'&&'active']} href="/">मुख्य पृष्ठ</a>{categories.map(([slug,label])=><a class:list={[path==='/category/'+slug&&'active']} href={'/category/'+slug}>{label}</a>)}</div></nav>
-<main class="wrap main"><slot/></main>
-<footer class="footer"><div class="wrap footer-grid"><div><a class="brand footer-brand" href="/"><span class="brand-main">NEWS<span class="point">POINT</span><b>24</b></span></a><p>खबरों के तह तक</p><p>स्वतंत्र हिंदी समाचार • कुशीनगर</p></div><div><strong>जानकारी</strong><a href="/about">हमारे बारे में</a><a href="/contact">संपर्क करें</a><a href="/editorial">संपादकीय नीति</a></div><div><strong>पाठक सहायता</strong><a href="/privacy">गोपनीयता नीति</a><a href="/corrections">सुधार और शिकायत</a><a href="/admin">न्यूज़रूम प्रवेश</a></div></div><div class="wrap copyright">© {new Date().getFullYear()} News Point 24 · Website by BazaarVistaar</div></footer></body></html>
+<main class="wrap main"><p id="translation-status" class="translation-status" data-language-control role="status" hidden></p><slot/></main>
+<footer class="footer"><div class="wrap footer-grid"><div><a class="brand footer-brand" href="/"><span class="brand-main">NEWS<span class="point">POINT</span><b>24</b></span></a><p>खबरों के तह तक</p><p>स्वतंत्र हिंदी समाचार • कुशीनगर</p></div><div><strong>जानकारी</strong><a href="/about">हमारे बारे में</a><a href="/contact">संपर्क करें</a><a href="/editorial">संपादकीय नीति</a></div><div><strong>पाठक सहायता</strong><a href="/privacy">गोपनीयता नीति</a><a href="/corrections">सुधार और शिकायत</a><a href="/admin">न्यूज़रूम प्रवेश</a></div></div><div class="wrap copyright">© {new Date().getFullYear()} News Point 24 · Website by BazaarVistaar</div></footer><script>import {initLanguage} from "../lib/language";initLanguage();</script></body></html>
