@@ -1,0 +1,35 @@
+---
+import Layout from '../../components/Layout.astro';import {user,sameOrigin} from '../../lib/auth';import {db,categories,videoId,type Story} from '../../lib/news';import {env} from 'cloudflare:workers';
+Astro.response.headers.set('Cache-Control','no-store');
+const role=await user(Astro.cookies);if(!role)return Astro.redirect('/admin');
+const id=Astro.url.searchParams.get('id');let s=id?await db().prepare('SELECT * FROM stories WHERE id=?').bind(id).first<Story>():null;
+if(id&&!s)return new Response('Not found',{status:404});
+if(role==='reporter'&&s?.status==='published')return new Response('Forbidden',{status:403});
+let error='';
+if(Astro.request.method==='POST'){
+ if(!sameOrigin(Astro.request))return new Response('Invalid origin',{status:403});
+ if(Number(Astro.request.headers.get('content-length')??0)>6_000_000)return new Response('Upload too large',{status:413});
+ const f=await Astro.request.formData();const val=(key:string,max:number)=>String(f.get(key)??'').trim().slice(0,max);
+ const title=val('title',180),summary=val('summary',350),body=val('body',20000),author=val('author',100),category=val('category',100),video=val('video',350),yt=videoId(video),status=val('status',20),credit=val('credit',150);
+ const img=f.get('image');let imageKey=s?.image_key??null;
+ if(!title||!summary||!body||!author||!categories.some(c=>c[0]===category)||!['draft','review','published'].includes(status)||(role==='reporter'&&status==='published')||(video&&!yt))error='सभी ज़रूरी जानकारी और सही YouTube लिंक भरें।';
+ if(!error&&img instanceof File&&img.size){const ext:Record<string,string>={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};const kind=ext[img.type];if(!kind||img.size>5_000_000)error='केवल JPG, PNG या WebP (5 MB तक) अपलोड करें।';else{const bytes=new Uint8Array(await img.slice(0,12).arrayBuffer());const valid=kind==='jpg'?bytes[0]===255&&bytes[1]===216:kind==='png'?bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71:bytes[0]===82&&bytes[1]===73&&bytes[2]===70&&bytes[3]===70&&bytes[8]===87&&bytes[9]===69&&bytes[10]===66&&bytes[11]===80;if(!valid)error='फ़ाइल का प्रकार सही नहीं है।';else{imageKey=crypto.randomUUID()+'.'+kind;await env.MEDIA.put(imageKey,img.stream(),{httpMetadata:{contentType:img.type}})}}}
+ if(!error){const now=new Date().toISOString(),sid=s?.id??crypto.randomUUID(),slug=s?.slug??sid,featured=role==='editor'&&f.has('featured')?1:0,breaking=role==='editor'&&f.has('breaking')?1:0,publishedAt=status==='published'?(s?.published_at??now):null;
+ await db().prepare('INSERT INTO stories(id,title,slug,summary,body,category,author,image_key,image_credit,youtube_id,status,featured,breaking,created_at,updated_at,published_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title,summary=excluded.summary,body=excluded.body,category=excluded.category,author=excluded.author,image_key=excluded.image_key,image_credit=excluded.image_credit,youtube_id=excluded.youtube_id,status=excluded.status,featured=excluded.featured,breaking=excluded.breaking,updated_at=excluded.updated_at,published_at=excluded.published_at').bind(sid,title,slug,summary,body,category,author,imageKey,credit||null,yt,status,featured,breaking,s?.created_at??now,now,publishedAt).run();return Astro.redirect('/admin',303)}
+ s={id:s?.id??'',slug:s?.slug??'',title,summary,body,author,category,image_key:imageKey,image_credit:credit,youtube_id:yt,status:'draft',featured:0,breaking:0,created_at:'',updated_at:'',published_at:null};
+}
+---
+<Layout title="खबर लिखें | News Point 24" noindex>
+<div class="section-head"><h1>{id?'खबर में बदलाव':'नई खबर लिखें'}</h1><a href="/admin">← न्यूज़रूम</a></div>
+{error&&<p class="error">{error}</p>}
+<form method="post" enctype="multipart/form-data" class="editor-form story-form">
+<label>खबर का शीर्षक<input name="title" required maxlength="180" value={s?.title??''}/></label>
+<label>छोटी जानकारी<textarea name="summary" required maxlength="350" rows="3">{s?.summary??''}</textarea></label>
+<div class="form-row"><label>श्रेणी<select name="category">{categories.map(([v,label])=><option value={v} selected={s?.category===v}>{label}</option>)}</select></label><label>रिपोर्टर का नाम<input name="author" required maxlength="100" value={s?.author??''}/></label></div>
+<label>पूरी खबर<textarea name="body" required maxlength="20000" rows="12">{s?.body??''}</textarea></label>
+<label>खबर की तस्वीर (JPG, PNG, WebP; 5 MB तक)<input name="image" type="file" accept="image/jpeg,image/png,image/webp"/>{s?.image_key&&<small>एक तस्वीर पहले से जुड़ी है।</small>}</label>
+<label>तस्वीर का स्रोत / क्रेडिट<input name="credit" maxlength="150" value={s?.image_credit??''}/></label>
+<label>YouTube लिंक (वैकल्पिक)<input type="url" name="video" value={s?.youtube_id?'https://youtu.be/'+s.youtube_id:''}/></label>
+{role==='editor'&&<div class="form-row"><label class="check"><input type="checkbox" name="featured" checked={!!s?.featured}/> मुख्य खबर बनाएं</label><label class="check"><input type="checkbox" name="breaking" checked={!!s?.breaking}/> ब्रेकिंग खबर</label></div>}
+<div class="form-actions"><button class="secondary-button" name="status" value="draft">ड्राफ्ट सेव करें</button><button class="secondary-button" name="status" value="review">समीक्षा के लिए भेजें</button>{role==='editor'&&<button class="button" name="status" value="published">प्रकाशित करें</button>}</div>
+</form></Layout>

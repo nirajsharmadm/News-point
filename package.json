@@ -1,0 +1,27 @@
+{
+  "name": "news-point-24",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "astro check",
+    "preview": "astro preview",
+    "types": "wrangler types",
+    "db:local": "wrangler d1 migrations apply DB --local"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/cloudflare": "^13.7.0",
+    "@fontsource/noto-sans-devanagari": "^6.0.1",
+    "@fontsource/space-grotesk": "^6.0.2",
+    "astro": "^6.4.8",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.177.0"
+  }
+}

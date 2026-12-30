@@ -1,0 +1,3 @@
+SESSION_SECRET=replace-with-at-least-32-random-characters
+EDITOR_PASSWORD=replace-with-a-unique-strong-password
+REPORTER_PASSWORD=replace-with-a-different-strong-password

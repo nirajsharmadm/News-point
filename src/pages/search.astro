@@ -1,0 +1,5 @@
+---
+import Layout from '../components/Layout.astro';import StoryCard from '../components/StoryCard.astro';import {published} from '../lib/news';
+const q=(Astro.url.searchParams.get('q')??'').trim().slice(0,100);const items=q?await published(undefined,q):[];
+---
+<Layout title="खोज | News Point 24" noindex><div class="section-head"><h1>खोज</h1></div><p>{q?'खोज परिणाम: '+q:'खबर खोजने के लिए ऊपर शब्द लिखें।'}</p>{items.length?<div class="cards">{items.map(story=><StoryCard story={story}/>)}</div>:<div class="empty">कोई परिणाम नहीं मिला।</div>}</Layout>

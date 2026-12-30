@@ -1,0 +1,5 @@
+---
+import {categoryName,formatDate,imagePath,type Story} from '../lib/news';
+const {story:s}=Astro.props as {story:Story};
+---
+<a class="story-card" href={'/news/'+s.slug}>{imagePath(s)&&<img loading="lazy" src={imagePath(s)!} alt="" width="480" height="270"/>}<div class="story-content"><div class="eyebrow">{categoryName(s.category)} {s.youtube_id&&' · वीडियो'}</div><h3>{s.title}</h3><p>{s.summary}</p><small>{formatDate(s.published_at)} · {s.author}</small></div></a>
