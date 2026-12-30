@@ -1,0 +1,9 @@
+---
+import Layout from '../components/Layout.astro';
+import MediaLibrary from '../components/MediaLibrary.astro';
+import {db,imagePath,type Story} from '../lib/news';
+const items=(await db().prepare("SELECT * FROM stories WHERE status='published' AND (image_key IS NOT NULL OR youtube_id IS NOT NULL) ORDER BY published_at DESC LIMIT 80").all<Story>()).results;
+const photos=items.filter(s=>s.image_key).map(s=>({src:imagePath(s)!,title:s.title,credit:s.image_credit??undefined,href:'/news/'+s.slug}));
+const publishedVideos=items.filter(s=>s.youtube_id&&/^[A-Za-z0-9_-]{11}$/.test(s.youtube_id)).map(s=>({id:s.youtube_id!,title:s.title,article:'/news/'+s.slug}));
+---
+<Layout title="फोटो और वीडियो | News Point 24"><MediaLibrary photos={photos} publishedVideos={publishedVideos}/></Layout>

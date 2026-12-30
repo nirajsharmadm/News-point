@@ -1,0 +1,8 @@
+---
+import {socials} from '../lib/social';
+const {variant='header'}=Astro.props;
+---
+<div class:list={['social-links',variant]} aria-label="आधिकारिक सोशल चैनल">
+ <a href={socials.youtube} target="_blank" rel="noopener noreferrer" aria-label="News Point 24 YouTube">YouTube <span aria-hidden="true">↗</span></a>
+ <a href={socials.facebook} target="_blank" rel="noopener noreferrer" aria-label="News Point 24 Facebook">Facebook <span aria-hidden="true">↗</span></a>
+</div>
