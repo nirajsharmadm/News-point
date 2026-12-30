@@ -1,0 +1,32 @@
+---
+import Layout from '../Layout.astro';
+import { categories, pages, url } from '../data';
+export function getStaticPaths(){
+  return [
+    {params:{path:undefined}},
+    ...categories.map(([slug,label])=>({params:{path:'category/'+slug},props:{label}})),
+    ...Object.keys(pages).map(path=>({params:{path}})),
+    ...['search','admin','news/sample'].map(path=>({params:{path}}))
+  ];
+}
+const path=Astro.params.path;
+const {label}=Astro.props;
+const page=path?pages[path]:undefined;
+const title=label??page?.[0]??(path==='search'?'खबर खोजें':path==='admin'?'न्यूज़रूम प्रवेश':path==='news/sample'?'नमूना लेख':undefined);
+---
+<Layout title={title?title+' | News Point 24':undefined}>
+{!path ? <>
+  <div class="section-head"><h1>मुख्य समाचार</h1><span>पूर्वावलोकन</span></div>
+  <div class="launch"><div class="launch-content"><div class="eyebrow">NEWS POINT 24 · कुशीनगर</div><h2>आपके शहर की बात।<br/>आपकी आवाज़।</h2><p>स्वतंत्र रिपोर्टिंग, स्थानीय मुद्दे और देश की महत्वपूर्ण खबरें। जल्द ही यहाँ हमारी पहली रिपोर्ट प्रकाशित होगी।</p><a class="button" href={url('/about')}>हमारे बारे में जानें ↗</a></div><div class="launch-art"><img src={import.meta.env.BASE_URL+'illustration.webp'} alt="प्रतीकात्मक बाज़ार दृश्य" width="1000" height="560"/><span class="image-caption">प्रतीकात्मक दृश्य · AI चित्रण</span></div></div>
+  <div class="section-head"><h2>अपनी पसंद की खबरें</h2></div><div class="category-grid">{categories.map(([slug,label])=><a href={url('/category/'+slug)}>{label}<span>↗</span></a>)}</div>
+  <div class="section-head"><h2>लेख का प्रारूप</h2></div><a class="story-card" href={url('/news/sample')}><div class="story-content"><div class="eyebrow">नमूना · वास्तविक समाचार नहीं</div><h3>यहाँ समाचार का शीर्षक दिखाई देगा</h3><p>लेख का डिज़ाइन देखने के लिए इस नमूने को खोलें।</p></div></a>
+  <div class="tip"><div><h2>आपके पास कोई खबर है?</h2><p>अपने क्षेत्र की जनसमस्या या महत्वपूर्ण जानकारी हमारे साथ साझा करें।</p></div><a class="button" href={url('/contact')}>संपर्क करें ↗</a></div>
+</> : label ? <>
+  <div class="section-head"><h1>{label}</h1></div><div class="empty"><h2>अभी कोई समाचार प्रकाशित नहीं है।</h2><p>यह श्रेणी वेबसाइट के पूर्वावलोकन के लिए है।</p><a href={url('/')}>मुख्य पृष्ठ पर जाएँ ↗</a></div>
+</> : page ? <article class="article"><h1>{page[0]}</h1><div class="article-body"><p>{page[1]}</p></div><a href={url('/')}>मुख्य पृष्ठ पर जाएँ ↗</a></article>
+: path==='search' ? <>
+  <div class="section-head"><h1>खबर खोजें</h1></div><div class="empty"><h2 id="query">अभी कोई समाचार उपलब्ध नहीं है।</h2><p>पूर्वावलोकन में खोज का डिज़ाइन दिखाया गया है; वास्तविक खबरों की खोज लॉन्च के बाद होगी।</p><a href={url('/')}>मुख्य पृष्ठ पर जाएँ ↗</a></div>
+  <script>const q=new URLSearchParams(window.location.search).get('q')?.trim().slice(0,100);if(q){const target=document.getElementById('query');if(target)target.textContent='“'+q+'” के लिए कोई प्रकाशित समाचार नहीं है।';}</script>
+</> : path==='admin' ? <div class="login"><div class="eyebrow">केवल पूर्वावलोकन</div><h1>न्यूज़रूम प्रवेश</h1><p>रिपोर्टर और संपादक के लिए सुरक्षित लॉगिन पूर्ण वेबसाइट पर उपलब्ध होगा। इस पूर्वावलोकन में लॉगिन या प्रकाशन संभव नहीं है।</p><a class="button" href={url('/')}>मुख्य पृष्ठ पर जाएँ ↗</a></div>
+: <article class="article"><div class="eyebrow">नमूना लेख · वास्तविक खबर नहीं</div><h1>यहाँ समाचार का शीर्षक दिखाई देगा</h1><p class="dek">यह केवल समाचार लेख का डिज़ाइन दिखाने के लिए उदाहरण है।</p><div class="byline">संवाददाता का नाम · प्रकाशन की तारीख</div><figure><img src={import.meta.env.BASE_URL+'illustration.webp'} alt="प्रतीकात्मक बाज़ार दृश्य" width="1000" height="560"/><figcaption>प्रतीकात्मक AI चित्रण · किसी वास्तविक खबर का प्रमाण नहीं</figcaption></figure><div class="article-body"><p>प्रकाशित रिपोर्ट का पूरा विवरण यहाँ पढ़ा जा सकेगा। यह नमूना किसी वास्तविक घटना, व्यक्ति या दावे का वर्णन नहीं करता।</p></div><a href={url('/')}>मुख्य पृष्ठ पर जाएँ ↗</a></article>}
+</Layout>
