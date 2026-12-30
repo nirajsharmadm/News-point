@@ -1,0 +1,9 @@
+---
+import {channelVideos} from '../lib/social';
+const {gallery='/media-library'}=Astro.props;
+const videos=[channelVideos[3],channelVideos[4],channelVideos[5]];
+---
+<div class="section-head"><h2>फोटो और वीडियो</h2><a class="media-channel" href={gallery}>मीडिया गैलरी देखें ↗</a></div>
+<div class="home-video-grid">
+ {videos.map(v=><a href={'https://www.youtube.com/watch?v='+v.id} target="_blank" rel="noopener noreferrer" class="home-video-card"><div class="home-video-thumb"><img src={'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg'} alt="" width="480" height="360" loading="lazy" decoding="async"/><span class="home-video-play" aria-hidden="true">▶</span><span class="video-duration">{v.duration}</span></div><div class="home-video-info"><span class="eyebrow">चैनल की वीडियो रिपोर्ट</span><h3>{v.title}</h3><small>{v.views} <span>व्यूज़</span></small></div></a>)}
+</div>

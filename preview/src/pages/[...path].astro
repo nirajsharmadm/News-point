@@ -2,6 +2,8 @@
 import Layout from '../Layout.astro';
 import NewsroomDemo from '../NewsroomDemo.astro';
 import MediaLibrary from '../../../src/components/MediaLibrary.astro';
+import EditorialShowcase from '../../../src/components/EditorialShowcase.astro';
+import VideoShowcase from '../../../src/components/VideoShowcase.astro';
 import { categories, pages, url } from '../data';
 export function getStaticPaths(){
   return [
@@ -18,11 +20,10 @@ const title=label??page?.[0]??(path==='search'?'खबर खोजें':path=
 ---
 <Layout title={title?title+' | News Point 24':undefined}>
 {!path ? <>
-  <div class="section-head"><h1>मुख्य समाचार</h1><span>पूर्वावलोकन</span></div>
-  <div class="launch"><div class="launch-content"><div class="eyebrow">NEWS POINT 24 · कुशीनगर</div><h2>आपके शहर की बात।<br/>आपकी आवाज़।</h2><p>स्वतंत्र रिपोर्टिंग, स्थानीय मुद्दे और देश की महत्वपूर्ण खबरें। जल्द ही यहाँ हमारी पहली रिपोर्ट प्रकाशित होगी।</p><a class="button" href={url('/about')}>हमारे बारे में जानें ↗</a></div><div class="launch-art"><img src={import.meta.env.BASE_URL+'illustration.webp'} alt="प्रतीकात्मक बाज़ार दृश्य" width="1000" height="560"/><span class="image-caption">प्रतीकात्मक दृश्य · AI चित्रण</span></div></div>
+  <EditorialShowcase gallery={url('/media-library')} about={url('/about')}/>
   <div class="section-head"><h2>अपनी पसंद की खबरें</h2></div><div class="category-grid">{categories.map(([slug,label])=><a href={url('/category/'+slug)}>{label}<span>↗</span></a>)}</div>
-  <div class="section-head"><h2>लेख का प्रारूप</h2></div><a class="story-card" href={url('/news/sample')}><div class="story-content"><div class="eyebrow">नमूना · वास्तविक समाचार नहीं</div><h3>यहाँ समाचार का शीर्षक दिखाई देगा</h3><p>लेख का डिज़ाइन देखने के लिए इस नमूने को खोलें।</p></div></a>
-  <div class="section-head"><h2>फोटो और वीडियो</h2><a class="media-channel" href={url('/media-library')}>मीडिया गैलरी देखें ↗</a></div><a class="media-promo" href={url('/media-library')}><div><h3>लोकप्रिय वीडियो रिपोर्ट</h3><p>हमारे आधिकारिक YouTube चैनल से चुनिंदा रिपोर्टें।</p></div><span aria-hidden="true">▶</span></a>
+  <VideoShowcase gallery={url('/media-library')}/>
+  <div class="preview-article-link"><a href={url('/news/sample')}>नमूना लेख देखें ↗</a><span>केवल डिज़ाइन पूर्वावलोकन</span></div>
   <div class="tip"><div><h2>आपके पास कोई खबर है?</h2><p>अपने क्षेत्र की जनसमस्या या महत्वपूर्ण जानकारी हमारे साथ साझा करें।</p></div><a class="button" href={url('/contact')}>संपर्क करें ↗</a></div>
 </> : label ? <>
   <div class="section-head"><h1>{label}</h1>{path==='category/video'&&<a class="media-channel" href={url('/media-library')}>मीडिया गैलरी देखें ↗</a>}</div><div class="empty"><h2>अभी कोई समाचार प्रकाशित नहीं है।</h2><p>यह श्रेणी वेबसाइट के पूर्वावलोकन के लिए है।</p><a href={url('/')}>मुख्य पृष्ठ पर जाएँ ↗</a></div>

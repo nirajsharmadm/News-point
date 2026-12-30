@@ -1,0 +1,28 @@
+---
+import {channelVideos,socials} from '../lib/social';
+const {gallery='/media-library',about='/about'}=Astro.props;
+const lead=channelVideos[1];
+const picks=[channelVideos[0],channelVideos[2],channelVideos[4]];
+const watch=(id:string)=>'https://www.youtube.com/watch?v='+id;
+const thumb=(id:string)=>'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
+---
+<section class="edition-intro">
+  <div><div class="edition-kicker"><span class="edition-dot"></span> कुशीनगर · उत्तर प्रदेश</div><h1>आपके शहर की बात। <span>आपकी आवाज़।</span></h1><p>स्थानीय मुद्दे, जनहित और ज़मीनी पत्रकारिता — सीधे आपके क्षेत्र से।</p></div>
+  <div class="edition-action"><a href={gallery} class="button">वीडियो देखें <span aria-hidden="true">▶</span></a><a href={about} class="edition-about">हमारी कहानी ↗</a></div>
+</section>
+<div class="editorial-head"><h2>चैनल की चुनिंदा रिपोर्टें</h2><span>पुरानी वीडियो रिपोर्टें</span></div>
+<div class="editorial-grid">
+  <a class="editorial-feature" href={watch(lead.id)} target="_blank" rel="noopener noreferrer">
+    <img src={thumb(lead.id)} alt="" width="480" height="360" fetchpriority="high" decoding="async"/>
+    <div class="feature-content"><span class="feature-kicker">कुशीनगर · वीडियो रिपोर्ट</span><h2>{lead.title}</h2><div class="feature-meta"><span>{lead.views} <span>व्यूज़</span> · {lead.duration}</span><span class="feature-watch">▶ <span>वीडियो देखें</span></span></div></div>
+  </a>
+  <div class="editorial-side">
+    {picks.map((v,i)=><a class="editorial-side-card" href={watch(v.id)} target="_blank" rel="noopener noreferrer"><div class="editorial-small-photo"><img src={thumb(v.id)} alt="" loading="lazy" decoding="async" width="480" height="360"/><span>{v.duration}</span></div><div class="editorial-small-copy"><span class="eyebrow">{i===0?'स्थानीय रिपोर्ट':i===1?'जनसमस्याएं':'समाज और पर्यावरण'}</span><h3>{v.title}</h3><small>{v.views} <span>व्यूज़</span></small></div></a>)}
+  </div>
+</div>
+<div class="channel-strip">
+  <div class="channel-main"><span class="channel-play" aria-hidden="true">▶</span><div><strong>News Point 24</strong><p>आधिकारिक YouTube चैनल</p></div></div>
+  <div class="channel-numbers"><div><strong>3.83K</strong><small>सब्सक्राइबर</small></div><div><strong>1.1K</strong><small>वीडियो</small></div></div>
+  <a class="button channel-cta" href={socials.youtube} target="_blank" rel="noopener noreferrer">चैनल देखें ↗</a>
+</div>
+<p class="archive-note">दर्शक संख्या और चैनल आँकड़े 30 दिसंबर 2026 के हैं। वीडियो पुरानी रिपोर्टों से चुने गए हैं।</p>
