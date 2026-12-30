@@ -1,0 +1,21 @@
+---
+import { categories, url } from './data';
+import '@fontsource/noto-sans-devanagari/400.css';
+import '@fontsource/noto-sans-devanagari/600.css';
+import '@fontsource/noto-sans-devanagari/700.css';
+import '@fontsource/space-grotesk/700.css';
+import '../../src/styles/global.css';
+const {title='News Point 24 | खबरों के तह तक',description='कुशीनगर से स्वतंत्र हिंदी पत्रकारिता।',noindex=true}=Astro.props;
+const path=Astro.url.pathname;
+---
+<!doctype html><html lang="hi"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{title}</title><meta name="description" content={description}/>{noindex&&<meta name="robots" content="noindex,nofollow"/>}<meta property="og:title" content={title}/><meta property="og:description" content={description}/><slot name="head"/></head><body>
+<div class="topline"><div class="wrap top-inner"><span>स्वतंत्र हिंदी पत्रकारिता <i></i> कुशीनगर, उत्तर प्रदेश</span><a href={url('/contact')}>खबर भेजें ↗</a></div></div>
+<header class="wrap masthead"><a class="brand" href={url('/')} aria-label="News Point 24 मुखपृष्ठ"><span class="brand-main">NEWS<span class="point">POINT</span><b>24</b></span><span class="tagline">खबरों के तह तक</span></a><div class="mast-right"><span class="edition">कुशीनगर संस्करण</span><form action={url('/search')} class="search"><input name="q" aria-label="खबर खोजें" placeholder="खबर खोजें..." maxlength="100"/><button aria-label="खोजें">⌕</button></form></div></header>
+<nav class="nav"><div class="wrap nav-inner"><a class:list={[path===url('/')&&'active']} href={url('/')}>मुख्य पृष्ठ</a>{categories.map(([slug,label])=><a class:list={[path===url('/category/'+slug)&&'active']} href={url('/category/'+slug)}>{label}</a>)}</div></nav>
+<div class="preview-notice" role="note">डिज़ाइन पूर्वावलोकन · यह वास्तविक समाचार वेबसाइट नहीं है।</div><main class="wrap main"><slot/></main>
+<footer class="footer"><div class="wrap footer-grid"><div><a class="brand footer-brand" href={url('/')}><span class="brand-main">NEWS<span class="point">POINT</span><b>24</b></span></a><p>खबरों के तह तक</p><p>स्वतंत्र हिंदी समाचार • कुशीनगर</p></div><div><strong>जानकारी</strong><a href={url('/about')}>हमारे बारे में</a><a href={url('/contact')}>संपर्क करें</a><a href={url('/editorial')}>संपादकीय नीति</a></div><div><strong>पाठक सहायता</strong><a href={url('/privacy')}>गोपनीयता नीति</a><a href={url('/corrections')}>सुधार और शिकायत</a><a href={url('/admin')}>न्यूज़रूम प्रवेश</a></div></div><div class="wrap copyright">© {new Date().getFullYear()} News Point 24 · Website by BazaarVistaar</div></footer></body></html>
+
+<style>
+.preview-notice {background:#fff4de;color:#754a13;text-align:center;font-size:.82rem;font-weight:600;padding:9px 15px;border-bottom:1px solid #e7d4a9}
+@media(max-width:360px){.masthead{flex-wrap:wrap}.mast-right{width:100%}.search{width:100%}.search input{flex:1;min-width:0}}
+</style>
