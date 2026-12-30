@@ -15,3 +15,6 @@ Create a D1 database and R2 bucket under the client's account or agreed project 
 - YouTube privacy-enhanced embed, sitemap and news sitemap, NewsArticle schema
 - Responsive layout; placeholder policy/contact content requires client review
 - No ads or push notifications at launch.
+
+## Language switch
+Hindi is the default; English/Hindi is remembered in the reader's browser. Every fixed interface label and informational page uses bundled English text (no API, account or subscription). Published Hindi article headlines, summaries and body use the browser's on-device Translator API when supported; the reader may need to select English again to download the language model. Unsupported browsers show original Hindi with a notice. Machine translations are clearly marked and the original remains available. Unpublished drafts, credentials and form input are not sent to a translation service. This does not create separate search-indexable English URLs or translate audio/video content.
